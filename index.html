@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eStamp — ShipNow Style Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      /* ShipNow Light Mode Tokens */
+      --crimson: #E63936;
+      --crimson-hover: #CC2B28;
+      --blush: #FDECEC;
+
+      --charcoal: #1A1A1D;
+      --charcoal-txt: #FFFFFF;
+      --link-blue: #2563EB;
+
+      --canvas: #F6F7F9;
+      --surface: #FFFFFF;
+      --surface-soft: #F4F5F7;
+      --border: #EAECEF;
+
+      --ink: #141518;
+      --ink-2: #6B7280;
+      --ink-3: #9CA3AF;
+
+      /* Exact ShipNow 4-Pill Status Colors */
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+
+      --red: #DC2626;
+      --red-dark: #991B1B;
+      --red-bg: #FEE2E2;
+      --red-br: #FECACA;
+
+      --yellow: #A16207;
+      --yellow-bg: #FEF9C3;
+
+      --purple: #7C3AED;
+      --purple-bg: #EDE9FE;
+
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-br: #FDE68A;
+
+      --sidebar-w: 222px;
+      --rad-card: 14px;
+      --rad-sub: 10px;
+      --rad-ctrl: 8px;
+      --shadow-xs: 0 1px 3px rgba(20, 21, 24, 0.03);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --canvas: #0E1014;
+      --surface: #16181F;
+      --surface-soft: #1E212B;
+      --border: #272B38;
+
+      --ink: #F3F4F6;
+      --ink-2: #9CA3AF;
+      --ink-3: #6B7280;
+
+      --blush: rgba(230, 57, 54, 0.16);
+      --charcoal: #2B2F3D;
+      --link-blue: #60A5FA;
+
+      --green: #4ADE80;
+      --green-bg: rgba(22, 163, 74, 0.18);
+
+      --red: #F87171;
+      --red-dark: #FCA5A5;
+      --red-bg: rgba(220, 38, 38, 0.18);
+      --red-br: rgba(248, 113, 113, 0.34);
+
+      --yellow: #FACC15;
+      --yellow-bg: rgba(202, 138, 4, 0.18);
+
+      --purple: #A78BFA;
+      --purple-bg: rgba(124, 58, 237, 0.18);
+
+      --amber: #FBBF24;
+      --amber-bg: rgba(217, 119, 6, 0.16);
+      --amber-br: rgba(251, 191, 36, 0.34);
+
+      --shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 13.5px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.48;
+      min-height: 100vh;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "zero" 0;
+    }
+
+    #iconSun { display: none; }
+    [data-theme="dark"] #iconMoon { display: none; }
+    [data-theme="dark"] #iconSun { display: block; }
+
+    /* ── App Shell (3-Column ShipNow Layout) ── */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(14, 16, 20, 0.5);
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.open { display: block; }
+
+    /* ── Left Sidebar ── */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      overflow-y: auto;
+      transition: transform 220ms var(--ease), background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 2px 6px 16px;
+    }
+
+    .brand-ribbon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--crimson);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      transform: skewX(-8deg);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    /* Sidebar User Switcher Box */
+    .user-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--rad-sub);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: border-color 150ms var(--ease);
+      border: 1px solid transparent;
+    }
+
+    .user-switcher:hover { border-color: var(--border); }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--crimson);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .sw-name { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .sw-role { font-size: 11px; color: var(--ink-3); }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: var(--rad-ctrl);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      text-align: left;
+      transition: background 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-item:hover { background: var(--surface-soft); color: var(--ink); }
+
+    /* ShipNow active nav: Blush background + Crimson text/icon */
+    .nav-item.active {
+      background: var(--blush);
+      color: var(--crimson);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: var(--crimson);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 6px;
+    }
+
+    /* Dark Upgrade Promo Card at Sidebar Bottom */
+    .promo-dark-card {
+      margin-top: auto;
+      padding: 16px 14px;
+      border-radius: var(--rad-card);
+      background: #1A1A1D;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .promo-dark-card::before,
+    .promo-dark-card::after {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 60px;
+      background: rgba(230, 57, 54, 0.25);
+      transform: rotate(28deg);
+      pointer-events: none;
+    }
+
+    .promo-dark-card::before { top: -18px; right: 16px; }
+    .promo-dark-card::after { top: 8px; right: -8px; background: rgba(230, 57, 54, 0.45); }
+
+    .promo-title { font-size: 14px; font-weight: 700; line-height: 1.25; margin-bottom: 6px; position: relative; z-index: 1; }
+    .promo-copy { font-size: 11px; color: rgba(255, 255, 255, 0.72); line-height: 1.45; margin-bottom: 14px; position: relative; z-index: 1; }
+    .promo-white-btn {
+      width: 100%;
+      height: 34px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #141518;
+      font-size: 12px;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
+
+    .promo-white-btn:hover { opacity: 0.92; }
+
+    /* ── Main Content Wrap ── */
+    .main-wrap {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 20px 22px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Inline Header Row (No full-width topbar) */
+    .inline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 10px; }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .page-title { font-size: 23px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 4 Segmented Mode Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 140ms var(--ease);
+    }
+
+    .mode-tab:hover { color: var(--ink); border-color: var(--ink-3); }
+
+    .mode-tab.active {
+      background: var(--charcoal);
+      border-color: var(--charcoal);
+      color: var(--charcoal-txt);
+    }
+
+    .icon-sq-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-sq-btn:hover { border-color: var(--crimson); color: var(--ink); }
+
+    /* Compact Password Notice */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-br);
+      border-radius: var(--rad-sub);
+    }
+
+    .notice-bar.hidden { display: none; }
+    .notice-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .notice-text { font-size: 12px; color: #92400E; }
+    [data-theme="dark"] .notice-text { color: #FDE68A; }
+    .notice-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--rad-card);
+      box-shadow: var(--shadow-xs);
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .card-pad { padding: 16px 18px; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+
+    .btn-crimson {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--rad-ctrl);
+      background: var(--crimson);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 150ms var(--ease);
+    }
+
+    .btn-crimson:hover { background: var(--crimson-hover); }
+
+    .btn-outline {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--rad-ctrl);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    .btn-green {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--rad-ctrl);
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* ── SHIPNOW 2-PANEL DASHBOARD GRID (Center + Right Tracking Panel) ── */
+    .shipnow-dash-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 356px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .dash-center-col,
+    .dash-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Row 1: 44% 2x2 KPIs + 56% Order Statistic Bar Chart */
+    .row-1-split {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 16px;
+    }
+
+    .kpi-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-box {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .kpi-box:hover { border-color: var(--crimson); }
+    .kpi-box-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-2); font-weight: 500; }
+    .kpi-box-num { font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+    .kpi-box-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--ink-3); }
+
+    .delta-chip {
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .delta-chip.up { background: var(--green-bg); color: var(--green); }
+    .delta-chip.down { background: var(--red-bg); color: var(--red); }
+
+    .filter-pill-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chart-sub-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-2);
+      margin-bottom: 8px;
+    }
+
+    .leg-dot { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-dot::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Row 2: 54% Stamping Coverage + 46% Stamping Value */
+    .row-2-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    .region-bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      margin-top: 10px;
+    }
+
+    .reg-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+    .reg-track { height: 6px; border-radius: 9999px; background: var(--surface-soft); overflow: hidden; }
+    .reg-fill { height: 100%; border-radius: 9999px; }
+
+    /* Recent Orders Table with Blush #FDECEC Header */
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-search {
+      position: relative;
+      width: 190px;
+    }
+
+    .mini-search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--ink-3); }
+    .mini-search input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px 0 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .mini-search input:focus { border-color: var(--crimson); }
+
+    .blush-thead {
+      display: grid;
+      grid-template-columns: 78px 1.2fr 105px 100px 88px 124px 24px;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--blush);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .ship-order-item { border-bottom: 1px solid var(--border); }
+    .ship-order-item:last-child { border-bottom: none; }
+
+    .ship-order-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 78px 1.2fr 105px 100px 88px 124px 24px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 12.5px;
+      position: relative;
+      transition: background 140ms var(--ease);
+    }
+
+    .ship-order-row:hover { background: var(--surface-soft); }
+    .ship-order-item.selected > .ship-order-row { background: var(--blush); }
+    .ship-order-item.expanded > .ship-order-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--crimson); }
+
+    /* ShipNow 4-Tone Status Pills */
+    .sn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 23px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sn-pill.green { background: var(--green-bg); color: var(--green); }
+    .sn-pill.red { background: var(--red-bg); color: var(--red); }
+    .sn-pill.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .sn-pill.purple { background: var(--purple-bg); color: var(--purple); }
+
+    /* Right Panel: Order Tracking Map + Support Officer + Vertical Timeline */
+    .track-map-box {
+      position: relative;
+      height: 158px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .map-search-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 2;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .map-zoom-btns {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .map-zoom-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .track-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .track-route-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .courier-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--rad-sub);
+      background: var(--surface-soft);
+      margin-bottom: 14px;
+    }
+
+    /* Crimson Vertical Shipment History Timeline */
+    .sn-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sn-tl-row {
+      display: grid;
+      grid-template-columns: 64px 28px 1fr;
+      align-items: start;
+      gap: 10px;
+      position: relative;
+    }
+
+    .sn-tl-row:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 88px;
+      top: 28px;
+      bottom: -14px;
+      width: 1.5px;
+      background: var(--border);
+    }
+
+    .sn-tl-time { font-size: 11px; color: var(--ink); font-weight: 600; line-height: 1.3; }
+    .sn-tl-date { font-size: 10px; color: var(--ink-3); font-weight: 400; }
+
+    .sn-tl-node {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blush);
+      color: var(--crimson);
+      display: grid;
+      place-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .sn-tl-node.ok { background: var(--green-bg); color: var(--green); }
+
+    /* Recent Activity Feed */
+    .act-feed { display: flex; flex-direction: column; gap: 12px; }
+    .act-feed-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .act-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--blush);
+      color: var(--crimson);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .mention-blue { color: var(--link-blue); font-weight: 600; }
+
+    /* Footer */
+    .dash-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-3);
+      flex-wrap: wrap;
+    }
+
+    /* ── Expandable Drawer & Orders / Secondary Tabs ── */
+    .chevron { width: 15px; height: 15px; color: var(--ink-3); transition: transform 180ms var(--ease); justify-self: end; }
+    .ship-order-item.expanded .chevron { transform: rotate(180deg); color: var(--crimson); }
+
+    .order-drawer { display: none; padding: 18px 20px 20px; background: var(--surface); border-top: 1px solid var(--border); }
+    .ship-order-item.expanded .order-drawer { display: block; }
+
+    .drawer-callout { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 12.5px; }
+    .drawer-callout.error { background: var(--red-bg); border: 1px solid var(--red-br); color: var(--red-dark); }
+    .drawer-callout-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .drawer-callout-left svg { width: 17px; height: 17px; color: var(--red); flex-shrink: 0; }
+
+    .drawer-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .meta-chip { font-size: 11px; color: var(--ink-2); background: var(--surface-soft); border: 1px solid var(--border); padding: 3px 9px; border-radius: 6px; font-weight: 600; }
+    .meta-chip.adj { background: var(--blush); border-color: var(--crimson); color: var(--crimson); }
+
+    .dtabs { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+    .dtabs::-webkit-scrollbar { display: none; }
+    .dtab { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px 9px; font-size: 12px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+    .dtab:hover { color: var(--ink); }
+    .dtab.active { color: var(--crimson); font-weight: 700; }
+    .dtab.active::after { content: ''; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 2px; background: var(--crimson); }
+
+    .pill-mini { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 9999px; background: var(--surface-soft); color: var(--ink-2); }
+    .pill-mini.green { background: var(--green-bg); color: var(--green); }
+    .pill-mini.red { background: var(--red-bg); color: var(--red); }
+
+    .dpanel { display: none; }
+    .dpanel.active { display: block; }
+
+    .file-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); }
+    .file-box.error-box { border-color: var(--red-br); background: var(--red-bg); }
+    .file-info { display: flex; align-items: center; gap: 12px; }
+    .file-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--blush); color: var(--crimson); display: grid; place-items: center; flex-shrink: 0; }
+    .file-icon.green { background: var(--green-bg); color: var(--green); }
+    .file-icon.red { background: var(--red-bg); color: var(--red); }
+    .file-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .file-box.error-box .file-name { color: var(--red-dark); }
+    .file-sub { font-size: 11.5px; color: var(--ink-2); }
+    .file-box.error-box .file-sub { color: var(--red-dark); }
+
+    .error-banner-panel { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px; border: 1px solid var(--red-br); background: var(--red-bg); border-radius: 9px; margin-bottom: 12px; }
+    .error-banner-panel h4 { font-size: 13px; font-weight: 600; color: var(--red-dark); margin-bottom: 2px; }
+    .error-banner-panel p { font-size: 12px; color: var(--red-dark); }
+
+    .empty-state { padding: 20px; border-radius: 9px; text-align: center; border: 1px dashed var(--border); background: var(--surface-soft); }
+    .empty-state.error { border-style: solid; border-color: var(--red-br); background: var(--red-bg); }
+    .empty-state h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .empty-state.error h4 { color: var(--red-dark); }
+    .empty-state p { font-size: 12px; color: var(--ink-2); max-width: 440px; margin: 0 auto; }
+    .empty-state.error p { color: var(--red-dark); }
+
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 12px; }
+    .pay-col h5 { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 8px; }
+    .kv-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k { color: var(--ink-2); }
+    .kv-v { font-weight: 600; color: var(--ink); }
+
+    .total-bar { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-radius: 9px; background: var(--charcoal); color: #FFFFFF; }
+    .total-bar-label { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+    .total-bar-sub { font-size: 11.5px; opacity: 0.78; }
+    .total-bar-val { font-size: 17px; font-weight: 700; }
+
+    .einv-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; background: var(--green-bg); border-radius: 9px; margin-bottom: 10px; }
+    .einv-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .einv-rules { padding: 12px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); font-size: 12px; color: var(--ink-2); }
+    .einv-rules ul { margin-top: 6px; padding-left: 18px; display: grid; gap: 4px; }
+
+    .timeline { display: flex; flex-direction: column; gap: 12px; }
+    .tl-item { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 2px 12px; border-left: 2px solid var(--border); }
+    .tl-item.red { border-left-color: var(--red); }
+    .tl-item.green { border-left-color: var(--green); }
+    .tl-item.brand { border-left-color: var(--crimson); }
+    .tl-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .tl-title { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+    .tl-time { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+    .tl-desc { font-size: 12px; color: var(--ink-2); }
+    .audit-foot { margin-top: 12px; padding: 9px 12px; border-radius: 7px; background: var(--surface-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--ink-2); }
+
+    /* Custom Status Dropdown */
+    .custom-select { position: relative; min-width: 155px; }
+    .custom-select-trigger {
+      width: 100%;
+      height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .custom-select.open .custom-select-trigger { border-color: var(--crimson); }
+    .custom-select-trigger svg { width: 14px; height: 14px; color: var(--ink-3); transition: transform 160ms var(--ease); }
+    .custom-select.open .custom-select-trigger svg { transform: rotate(180deg); color: var(--crimson); }
+
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      padding: 4px;
+      display: none;
+    }
+
+    .custom-select.open .custom-select-menu { display: grid; gap: 2px; }
+    .custom-select-option { width: 100%; padding: 7px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); text-align: left; }
+    .custom-select-option:hover { background: var(--surface-soft); color: var(--ink); }
+    .custom-select-option.selected { background: var(--blush); color: var(--crimson); font-weight: 700; }
+
+    /* Secondary Pages */
+    .input { height: 40px; border: 1px solid var(--border); border-radius: var(--rad-ctrl); background: var(--surface); padding: 0 13px; font-size: 13px; color: var(--ink); outline: none; }
+    .input:focus { border-color: var(--crimson); }
+    .support-strip { margin-top: 16px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .support-strip h3 { font-size: 14px; font-weight: 700; }
+    .support-strip p { font-size: 12px; color: var(--ink-2); }
+    .btn-group { display: flex; align-items: center; gap: 8px; }
+
+    .profile-head { padding: 20px; display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); }
+    .avatar-circle-lg { width: 56px; height: 56px; border-radius: 50%; background: var(--crimson); color: #FFFFFF; display: grid; place-items: center; font-size: 20px; font-weight: 700; flex-shrink: 0; }
+    .profile-meta h2 { font-size: 16px; font-weight: 700; }
+    .profile-meta p { font-size: 12.5px; color: var(--ink-2); }
+    .profile-since { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+    .stat-cell { padding: 14px 20px; border-right: 1px solid var(--border); }
+    .stat-cell:last-child { border-right: none; }
+    .stat-val { font-size: 20px; font-weight: 700; }
+    .stat-val.green { color: var(--green); }
+    .stat-lbl { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin-top: 2px; }
+
+    .card-section { padding: 20px; }
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .section-sub { font-size: 12.5px; color: var(--ink-2); margin-bottom: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink); }
+    .field input:disabled { background: var(--surface-soft); color: var(--ink-2); cursor: not-allowed; }
+    .hint { font-size: 11px; color: var(--ink-3); }
+    .form-footer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+
+    .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .qa-card { padding: 14px; border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .qa-card h4 { font-size: 13px; font-weight: 700; }
+    .qa-card p { font-size: 11.5px; color: var(--ink-2); }
+
+    .pw-layout { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; align-items: start; }
+    .pw-input-wrap { position: relative; display: flex; align-items: center; }
+    .pw-input-wrap input { width: 100%; padding-right: 36px; }
+    .eye-btn { position: absolute; right: 10px; color: var(--ink-3); display: grid; place-items: center; padding: 4px; }
+    .str-track { height: 5px; border-radius: 9999px; background: var(--surface-soft); overflow: hidden; margin-top: 4px; }
+    .str-fill { height: 100%; width: 0%; transition: width 200ms var(--ease), background 200ms var(--ease); }
+
+    .tips-list { display: grid; gap: 8px; }
+    .tip-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 12px; color: var(--ink-2); }
+    .tip-row.met { border-color: rgba(22, 163, 74, 0.35); background: var(--green-bg); color: var(--green); font-weight: 600; }
+
+    .sec-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 20px; border-bottom: 1px solid var(--border); }
+    .sec-row:last-child { border-bottom: none; }
+    .sec-left { display: flex; align-items: center; gap: 12px; }
+    .sec-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--blush); color: var(--crimson); display: grid; place-items: center; flex-shrink: 0; }
+    .sec-title { font-size: 13px; font-weight: 700; }
+    .sec-sub { font-size: 12px; color: var(--ink-2); }
+    .status-dot-txt { font-size: 12px; font-weight: 600; color: var(--green); }
+
+    .help-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .help-card { padding: 14px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left; }
+    .help-card:hover { border-color: var(--crimson); }
+    .help-card h4 { font-size: 13px; font-weight: 700; }
+    .help-card p { font-size: 12px; color: var(--ink-2); }
+    .help-link { font-size: 12px; font-weight: 700; color: var(--crimson); }
+
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { width: 100%; padding: 13px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; font-size: 13px; font-weight: 600; }
+    .faq-q:hover { background: var(--surface-soft); }
+    .faq-a { display: none; padding: 0 20px 14px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .chevron { transform: rotate(180deg); color: var(--crimson); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: #1A1A1D;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+    }
+
+    [data-theme="dark"] .toast { background: #F3F4F6; color: #141518; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(14, 16, 20, 0.5);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .receipt-modal {
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--rad-card);
+      box-shadow: 0 24px 48px -12px rgba(14, 16, 20, 0.32);
+      overflow: hidden;
+    }
+
+    .receipt-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .receipt-body { padding: 18px 20px; }
+    .receipt-total-box { margin-top: 12px; padding: 11px 14px; border-radius: 9px; background: var(--blush); color: var(--crimson); display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+    .receipt-foot { padding: 12px 20px; border-top: 1px solid var(--border); background: var(--surface-soft); display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 1220px) {
+      .shipnow-dash-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      body.mobile-sidebar-open .sidebar { transform: translateX(0); }
+      .main-wrap { margin-left: 0; padding: 16px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .row-1-split, .row-2-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .blush-thead { display: none; }
+      .ship-order-row { grid-template-columns: 60px 1fr auto 22px; }
+      .sn-hide-sm { display: none; }
+      .kpi-2x2, .region-bars, .pay-grid, .form-grid, .qa-grid, .pw-layout, .help-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .notice-bar, .drawer-callout, .error-banner-panel, .support-strip, .einv-card { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden file input for document re-upload -->
+  <input type="file" id="reuploadInput" accept=".pdf,.png,.jpg,.jpeg" style="display:none" />
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar (ShipNow Style) -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <a href="#dashboard" class="sidebar-brand" onclick="switchTab('dashboard'); return false;">
+        <div class="brand-ribbon">e</div>
+        <span class="brand-wordmark">ESTAMP</span>
+      </a>
+
+      <div class="user-switcher" onclick="switchTab('profile')" title="Open Profile">
+        <div class="avatar-circle" id="sidebarAvatar">N</div>
+        <div style="min-width:0; flex:1;">
+          <div class="sw-name" id="sidebarName">naqibimannn</div>
+          <div class="sw-role">Member</div>
+        </div>
+        <span style="font-size:11px; color:var(--ink-3);">⌄</span>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-label="Primary sections">
+        <button class="nav-item active" data-tab="dashboard" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.6"/><rect x="13" y="3" width="8" height="8" rx="1.6"/><rect x="13" y="13" width="8" height="8" rx="1.6"/><rect x="3" y="13" width="8" height="8" rx="1.6"/></svg>
+          Dashboard
+        </button>
+
+        <button class="nav-item" data-tab="orders" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Orders
+          <span class="nav-badge" id="navOrderCount">3</span>
+        </button>
+
+        <button class="nav-item" data-tab="profile" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+
+        <button class="nav-item" data-tab="password" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Password
+        </button>
+
+        <button class="nav-item" data-tab="security" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Security
+        </button>
+      </nav>
+
+      <div class="nav-divider"></div>
+
+      <div class="sidebar-nav">
+        <button class="nav-item" data-tab="help" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Help
+          <span class="nav-badge" id="navAlertCount">2</span>
+        </button>
+
+        <button class="nav-item" onclick="showToast('Signed out safely.')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign out
+        </button>
+      </div>
+
+      <!-- Dark Upgrade Promo Card -->
+      <div class="promo-dark-card">
+        <div class="promo-title">Need Instant Stamping?</div>
+        <div class="promo-copy">Submit tenancy or general agreements for fast LHDN adjudication &amp; tracking.</div>
+        <button class="promo-white-btn" onclick="showToast('Redirecting to new document stamping flow...')">Stamp Document</button>
+      </div>
+    </aside>
+
+    <!-- Main Right Area -->
+    <div class="main-wrap">
+      <!-- Inline Header Row -->
+      <header class="inline-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" onclick="openMobileSidebar()" aria-label="Open menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="page-title" id="inlinePageTitle">Dashboard</h1>
+        </div>
+
+        <div class="header-controls">
+          <div class="mode-tabs" id="docModeTabs">
+            <button class="mode-tab active" data-mode="all" onclick="setDocMode('all')">All Docs</button>
+            <button class="mode-tab" data-mode="Tenancy" onclick="setDocMode('Tenancy')">Tenancy</button>
+            <button class="mode-tab" data-mode="General" onclick="setDocMode('General')">General</button>
+            <button class="mode-tab" data-mode="einv" onclick="setDocMode('einv')">e-Invoice</button>
+          </div>
+
+          <button class="icon-sq-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark and light theme" title="Toggle theme">
+            <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Compact Password Notice -->
+      <div class="notice-bar" id="pwNotice">
+        <div class="notice-left">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div class="notice-text">
+            <strong>Change your password:</strong> Your account is using an auto-generated password. Set a secure password to protect your records.
+          </div>
+        </div>
+        <div class="notice-actions">
+          <button class="btn-crimson" style="height:28px; font-size:11.5px; padding:0 11px;" onclick="switchTab('password')">Change Password</button>
+          <button class="btn-outline" style="height:28px; font-size:11.5px;" onclick="document.getElementById('pwNotice').classList.add('hidden')">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- 1. DASHBOARD VIEW (ShipNow 2-Panel Layout) -->
+      <section class="tab-panel active" id="panel-dashboard">
+        <div class="shipnow-dash-grid">
+          <!-- Center Main Column -->
+          <div class="dash-center-col">
+            <!-- Row 1: 2x2 KPIs + Order Statistic Overlapping Bar Chart -->
+            <div class="row-1-split">
+              <div class="kpi-2x2" id="fourKpiGrid"></div>
+              <div class="card card-pad" id="orderStatisticCard"></div>
+            </div>
+
+            <!-- Row 2: Stamping Coverage Map + Stamping Value Gauge -->
+            <div class="row-2-split">
+              <div class="card card-pad" id="regionDistCard"></div>
+              <div class="card card-pad" id="revenueGaugeCard"></div>
+            </div>
+
+            <!-- Row 3: Recent Orders Table with Blush Header + Expandable Drawer -->
+            <div class="card card-pad">
+              <div class="table-toolbar">
+                <h2 class="card-title">Recent Orders</h2>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div class="mini-search">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="dashSearch" placeholder="Search..." aria-label="Search orders" />
+                  </div>
+
+                  <div class="custom-select" id="statusDropdown">
+                    <button type="button" class="custom-select-trigger" id="statusTrigger" aria-haspopup="listbox" aria-expanded="false">
+                      <span id="statusTriggerLabel">All statuses</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="custom-select-menu" role="listbox">
+                      <button type="button" class="custom-select-option selected" data-value="all">All statuses</button>
+                      <button type="button" class="custom-select-option" data-value="Completed">Completed</button>
+                      <button type="button" class="custom-select-option" data-value="Payment Failed">Payment Failed</button>
+                      <button type="button" class="custom-select-option" data-value="Document Error">Document Error</button>
+                      <button type="button" class="custom-select-option" data-value="Processing">Processing</button>
+                    </div>
+                  </div>
+
+                  <span class="mono" style="font-size:11.5px; color:var(--ink-3);" id="dashCountLbl">1 - 3 of 3</span>
+                </div>
+              </div>
+
+              <div class="blush-thead">
+                <span>Order ID ⌄</span>
+                <span>Document ⌄</span>
+                <span class="sn-hide-sm">Submitted ⌄</span>
+                <span class="sn-hide-sm">Method ⌄</span>
+                <span class="sn-hide-sm">Price ⌄</span>
+                <span>Status ⌄</span>
+                <span></span>
+              </div>
+              <div id="recentOrdersTable"></div>
+            </div>
+
+            <footer class="dash-footer">
+              <span>Copyright © 2026 eStamp Malaysia</span>
+              <div style="display:flex; gap:14px;">
+                <button onclick="switchTab('help')">Privacy Policy</button>
+                <button onclick="switchTab('help')">Terms &amp; Conditions</button>
+                <button onclick="switchTab('help')">Contact</button>
+              </div>
+            </footer>
+          </div>
+
+          <!-- Right Tracking & Activity Panel -->
+          <aside class="dash-right-col">
+            <div class="card card-pad" id="orderTrackingPanel"></div>
+            <div class="card card-pad" id="recentActivityPanel"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2. ORDERS TAB -->
+      <section class="tab-panel" id="panel-orders">
+        <div class="card card-pad">
+          <div class="table-toolbar">
+            <div>
+              <h2 class="card-title">All Stamping Orders</h2>
+              <div style="font-size:12px; color:var(--ink-2);">Click any order row to inspect documents, payments, receipts &amp; e-Invoices</div>
+            </div>
+            <button class="btn-crimson" onclick="showToast('Redirecting to new document stamping flow...')">+ Stamp Document</button>
+          </div>
+          <div class="blush-thead">
+            <span>Order ID ⌄</span>
+            <span>Document ⌄</span>
+            <span class="sn-hide-sm">Submitted ⌄</span>
+            <span class="sn-hide-sm">Method ⌄</span>
+            <span class="sn-hide-sm">Price ⌄</span>
+            <span>Status ⌄</span>
+            <span></span>
+          </div>
+          <div id="ordersFullTable"></div>
+        </div>
+
+        <div class="card support-strip">
+          <div>
+            <h3>Need help with an order?</h3>
+            <p>Our team replies fast via WhatsApp or email.</p>
+          </div>
+          <div class="btn-group">
+            <button class="btn-crimson" onclick="showToast('Opening WhatsApp support...')">WhatsApp</button>
+            <button class="btn-outline" onclick="showToast('Composing email to hi@estamp.my...')">Email us</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PROFILE TAB -->
+      <section class="tab-panel" id="panel-profile">
+        <div class="card" style="margin-bottom:18px;">
+          <div class="profile-head">
+            <div class="avatar-circle-lg" id="profileAvatar">N</div>
+            <div class="profile-meta">
+              <h2 id="profileDisplay">naqibimannn</h2>
+              <p id="profileEmailText">naqibimannn@gmail.com</p>
+              <div class="profile-since">Member since 20 Nov 2026</div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-cell">
+              <div class="stat-val" id="statTotalOrders">3</div>
+              <div class="stat-lbl">Total Orders</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">4</div>
+              <div class="stat-lbl">Days as Member</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val green">Active</div>
+              <div class="stat-lbl">Account Status</div>
+            </div>
+          </div>
+
+          <form class="card-section" id="profileForm">
+            <h3 class="section-title">Personal information</h3>
+            <p class="section-sub">Update your display name, contact details, and more.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="inpDisplay">Display Name *</label>
+                <input class="input" id="inpDisplay" type="text" value="naqibimannn" required />
+                <span class="hint">Shown on your account and receipts.</span>
+              </div>
+              <div class="field">
+                <label for="inpFull">Full Name</label>
+                <input class="input" id="inpFull" type="text" placeholder="Enter your full name" />
+              </div>
+              <div class="field">
+                <label for="inpEmail">Email Address</label>
+                <input class="input" id="inpEmail" type="email" value="naqibimannn@gmail.com" disabled />
+                <span class="hint">Contact support to change your email address.</span>
+              </div>
+              <div class="field">
+                <label for="inpPhone">Phone Number</label>
+                <input class="input" id="inpPhone" type="tel" placeholder="+60 1x-xxx xxxx" />
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn-crimson">Save changes</button>
+              <span class="hint">Changes take effect immediately.</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-section">
+          <h3 class="section-title" style="margin-bottom:12px;">Quick actions</h3>
+          <div class="qa-grid">
+            <div class="qa-card">
+              <div>
+                <h4>Change password</h4>
+                <p>Keep your account secure.</p>
+              </div>
+              <button class="btn-outline" onclick="switchTab('password')">Go to Password</button>
+            </div>
+            <div class="qa-card">
+              <div>
+                <h4>Stamp a document</h4>
+                <p>Submit a new document for LHDN stamping.</p>
+              </div>
+              <button class="btn-crimson" onclick="showToast('Opening new stamping submission...')">Stamp now</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PASSWORD TAB -->
+      <section class="tab-panel" id="panel-password">
+        <div class="pw-layout">
+          <div class="card card-section">
+            <h3 class="section-title">Change password</h3>
+            <p class="section-sub">Use a strong password with letters, numbers and symbols. You'll stay logged in after changing.</p>
+
+            <form id="passwordForm" style="display:grid; gap:14px;">
+              <div class="field">
+                <label for="pwCurrent">Current Password</label>
+                <div class="pw-input-wrap">
+                  <input class="input" id="pwCurrent" type="password" placeholder="Enter your current password" required />
+                  <button type="button" class="eye-btn" onclick="togglePw('pwCurrent')" aria-label="Toggle password visibility">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="pwNew">New Password</label>
+                <div class="pw-input-wrap">
+                  <input class="input" id="pwNew" type="password" placeholder="At least 8 characters" required />
+                  <button type="button" class="eye-btn" onclick="togglePw('pwNew')" aria-label="Toggle password visibility">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="str-track"><div class="str-fill" id="strFill"></div></div>
+                <span class="hint" id="strHint">Use 8+ characters with letters, numbers &amp; symbols.</span>
+              </div>
+
+              <div class="field">
+                <label for="pwConfirm">Confirm New Password</label>
+                <div class="pw-input-wrap">
+                  <input class="input" id="pwConfirm" type="password" placeholder="Repeat your new password" required />
+                  <button type="button" class="eye-btn" onclick="togglePw('pwConfirm')" aria-label="Toggle password visibility">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div style="padding-top:4px;">
+                <button type="submit" class="btn-crimson">Update password</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card card-section">
+            <h3 class="section-title" style="margin-bottom:12px;">Password tips</h3>
+            <div class="tips-list">
+              <div class="tip-row" id="tipLen">Use at least 8 characters</div>
+              <div class="tip-row" id="tipCase">Mix uppercase and lowercase letters</div>
+              <div class="tip-row" id="tipSym">Include numbers and special characters (e.g. @, #, !)</div>
+              <div class="tip-row">Never reuse passwords from other sites</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SECURITY TAB -->
+      <section class="tab-panel" id="panel-security">
+        <div class="card">
+          <div class="card-section" style="border-bottom:1px solid var(--border); padding-bottom:16px;">
+            <h3 class="section-title">Security overview</h3>
+            <p class="section-sub" style="margin-bottom:0;">Manage your account access and session.</p>
+          </div>
+
+          <div class="sec-row">
+            <div class="sec-left">
+              <div class="sec-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div>
+                <div class="sec-title">Email Address</div>
+                <div class="sec-sub">naqibimannn@gmail.com</div>
+              </div>
+            </div>
+            <span class="status-dot-txt">Verified</span>
+          </div>
+
+          <div class="sec-row">
+            <div class="sec-left">
+              <div class="sec-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div>
+                <div class="sec-title">Password</div>
+                <div class="sec-sub">Keep your password strong and unique.</div>
+              </div>
+            </div>
+            <button class="btn-outline" onclick="switchTab('password')">Change</button>
+          </div>
+
+          <div class="sec-row">
+            <div class="sec-left">
+              <div class="sec-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <div class="sec-title">Account Status</div>
+                <div class="sec-sub">Logged in as <span id="secUsername">naqibimannn</span></div>
+              </div>
+            </div>
+            <span class="status-dot-txt">Active</span>
+          </div>
+
+          <div class="sec-row">
+            <div class="sec-left">
+              <div class="sec-icon">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </div>
+              <div>
+                <div class="sec-title">Sign Out</div>
+                <div class="sec-sub">End your current session safely.</div>
+              </div>
+            </div>
+            <button class="btn-outline" onclick="showToast('Session ended safely.')">Sign out</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. HELP TAB -->
+      <section class="tab-panel" id="panel-help">
+        <div class="card card-section" style="margin-bottom:18px;">
+          <h3 class="section-title" style="margin-bottom:14px;">Contact &amp; support</h3>
+          <div class="help-grid">
+            <button class="help-card" onclick="showToast('Opening WhatsApp support...')">
+              <div>
+                <h4>WhatsApp support</h4>
+                <p>Chat with our team for fast help with your orders.</p>
+              </div>
+              <span class="help-link">Open WhatsApp →</span>
+            </button>
+
+            <button class="help-card" onclick="showToast('Opening mail client for hi@estamp.my...')">
+              <div>
+                <h4>Email support</h4>
+                <p>Send us an email. We reply within 1 business day.</p>
+              </div>
+              <span class="help-link">hi@estamp.my →</span>
+            </button>
+
+            <button class="help-card" onclick="switchTab('password')">
+              <div>
+                <h4>Change password</h4>
+                <p>Update your password from the password tab.</p>
+              </div>
+              <span class="help-link">Go to Password →</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-section" style="border-bottom:1px solid var(--border); padding-bottom:14px;">
+            <h3 class="section-title" style="margin-bottom:0;">Frequently asked</h3>
+          </div>
+          <div id="faqList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+    <div class="receipt-modal">
+      <div class="receipt-head">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="brand-ribbon" style="width:22px; height:22px; font-size:12px;">e</div>
+            <span class="brand-wordmark" style="font-size:15px;">ESTAMP</span>
+          </div>
+          <div id="receiptModalTitle" style="font-size:12px; color:var(--ink-2); margin-top:2px;">Official Payment Receipt</div>
+        </div>
+        <button class="btn-outline" onclick="closeReceiptModal()">Close</button>
+      </div>
+      <div class="receipt-body" id="receiptModalBody"></div>
+      <div class="receipt-foot">
+        <button class="btn-outline" onclick="window.print()">Print</button>
+        <button class="btn-crimson" onclick="showToast('Receipt PDF downloaded.'); closeReceiptModal();">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ── 3 Orders Data: 1 Completed, 1 Payment Failed, 1 Document Error ──
+    const ordersData = [
+      {
+        id: 892,
+        type: 'Tenancy',
+        fullType: 'Tenancy Agreement',
+        date: '24 Nov 2026',
+        agreementDate: '24/11/2026',
+        amount: 30.00,
+        paid: true,
+        paymentFailed: false,
+        docError: false,
+        status: 'Completed',
+        snTone: 'green',
+        docReady: true,
+        stampReady: true,
+        lhdnStatus: 'Stamped',
+        adjNo: 'LHDN-2026-892041',
+        submittedAt: '24 Nov 2026, 9:15 AM',
+        updatedAt: '24 Nov 2026, 2:40 PM',
+        stampDuty: 10.00,
+        processingFee: 20.00,
+        paymentMethod: 'CHIP Collect',
+        eInvoiceEligible: true,
+        eInvoiceDeadline: '31 December 2026',
+        eInvoiceRequested: false,
+        activity: [
+          { title: 'Order Submitted', desc: 'Tenancy Agreement received', time: '24 Nov 2026, 9:15 AM', tone: 'brand' },
+          { title: 'Payment Confirmed', desc: 'RM 30.00 paid via CHIP Collect', time: '24 Nov 2026, 9:17 AM', tone: 'brand' },
+          { title: 'Stamp Completed', desc: 'LHDN stamp certificate issued (Adj. No: LHDN-2026-892041)', time: '24 Nov 2026, 2:40 PM', tone: 'green' }
+        ]
+      },
+      {
+        id: 891,
+        type: 'General',
+        fullType: 'General Agreement',
+        date: '22 Nov 2026',
+        agreementDate: '22/11/2026',
+        amount: 30.00,
+        paid: false,
+        paymentFailed: true,
+        docError: false,
+        status: 'Payment Failed',
+        snTone: 'red',
+        docReady: true,
+        stampReady: false,
+        lhdnStatus: 'Pending Payment',
+        adjNo: 'Awaiting submission',
+        submittedAt: '22 Nov 2026, 4:04 PM',
+        updatedAt: '22 Nov 2026, 4:06 PM',
+        errorTitle: 'Payment unsuccessful',
+        errorMsg: 'Your payment of RM 30.00 was declined or cancelled. Complete payment to start LHDN stamping.',
+        stampDuty: 10.00,
+        processingFee: 20.00,
+        paymentMethod: 'CHIP Collect',
+        eInvoiceEligible: false,
+        eInvoiceDeadline: null,
+        eInvoiceRequested: false,
+        activity: [
+          { title: 'Order Submitted', desc: 'Order received', time: '22 Nov 2026, 4:04 PM', tone: 'brand' },
+          { title: 'Payment Failed', desc: 'Transaction declined — awaiting retry payment', time: '22 Nov 2026, 4:06 PM', tone: 'red' }
+        ]
+      },
+      {
+        id: 890,
+        type: 'General',
+        fullType: 'General Agreement',
+        date: '20 Nov 2026',
+        agreementDate: '20/11/2026',
+        amount: 30.00,
+        paid: true,
+        paymentFailed: false,
+        docError: true,
+        status: 'Document Error',
+        snTone: 'yellow',
+        docReady: false,
+        stampReady: false,
+        lhdnStatus: 'On Hold',
+        adjNo: 'Awaiting submission',
+        submittedAt: '20 Nov 2026, 4:02 PM',
+        updatedAt: '21 Nov 2026, 10:15 AM',
+        errorTitle: 'Wrong or unreadable document',
+        errorMsg: 'The uploaded file is incomplete or missing signature pages. Please re-upload the correct PDF document.',
+        stampDuty: 10.00,
+        processingFee: 20.00,
+        paymentMethod: 'CHIP Collect',
+        eInvoiceEligible: true,
+        eInvoiceDeadline: '30 November 2026',
+        eInvoiceRequested: false,
+        activity: [
+          { title: 'Order Submitted', desc: 'Order received and payment confirmed', time: '20 Nov 2026, 4:02 PM', tone: 'brand' },
+          { title: 'Document Error', desc: 'Wrong document uploaded — re-upload required', time: '21 Nov 2026, 10:15 AM', tone: 'red' }
+        ]
+      }
+    ];
+
+    const faqs = [
+      {
+        q: 'My stamp slip is not in my email inbox.',
+        a: 'Check your Spam or Junk folder. If not there after 24 hours, contact us via WhatsApp with your order ID.'
+      },
+      {
+        q: 'Can I change my email address?',
+        a: 'Email changes need to be done by our admin. Please contact support.'
+      },
+      {
+        q: 'How long does stamping take?',
+        a: 'Typically 1–3 business days depending on LHDN processing time.'
+      },
+      {
+        q: 'Where can I find my tracking number?',
+        a: 'Your tracking number is shown in the Orders tab — click any order row to expand and see your full audit trail.'
+      },
+      {
+        q: 'What is an e-Invoice and how do I request one?',
+        a: 'An LHDN e-Invoice is a digital tax invoice. You can request it from within any order row in the Orders tab. Requests must be made before the end of the following calendar month.'
+      }
+    ];
+
+    // ── State ──
+    let sortDesc = true;
+    let expandedOrderId = 891;
+    let trackedOrderId = 892;
+    let pendingUploadOrderId = null;
+    let selectedStatus = 'all';
+    let docMode = 'all';
+    const activeDrawerTabs = { 891: 'pay', 890: 'doc' };
+
+    const tabTitles = {
+      dashboard: 'Dashboard',
+      orders: 'Orders',
+      profile: 'Profile',
+      password: 'Password',
+      security: 'Security',
+      help: 'Help & Support'
+    };
+
+    // ── Mobile Sidebar ──
+    function openMobileSidebar() {
+      document.body.classList.add('mobile-sidebar-open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    }
+
+    function closeMobileSidebar() {
+      document.body.classList.remove('mobile-sidebar-open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    }
+
+    // ── Tab Switching ──
+    function switchTab(tabName) {
+      document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', isTarget);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+      });
+      document.getElementById('inlinePageTitle').textContent = tabTitles[tabName] || 'Dashboard';
+      closeMobileSidebar();
+    }
+
+    document.querySelectorAll('.nav-item[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function setDocMode(mode) {
+      docMode = mode;
+      document.querySelectorAll('#docModeTabs .mode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      renderRecentOrdersTable();
+    }
+
+    // ── ShipNow Dashboard Renderers ──
+    function renderFourKpis() {
+      const total = ordersData.length;
+      const completed = ordersData.filter(o => o.status === 'Completed').length;
+      const actionNeeded = ordersData.filter(o => o.paymentFailed || o.docError).length;
+      const paidSum = ordersData.filter(o => o.paid).reduce((s, o) => s + o.amount, 0);
+
+      const cards = [
+        { lbl: 'Total Orders', num: `${total}`, delta: '+100% ↗', up: true, click: "setDocMode('all')" },
+        { lbl: 'Completed', num: `${completed}`, delta: '+33.3% ↗', up: true, click: "filterByStatus('Completed')" },
+        { lbl: 'Action Needed', num: `${actionNeeded}`, delta: actionNeeded ? `-${Math.round((actionNeeded/total)*100)}% ↘` : '+0% ↗', up: actionNeeded === 0, click: "selectOrderAndExpand(891, 'pay')" },
+        { lbl: 'Total Paid', num: `RM ${paidSum.toFixed(0)}`, delta: '+66.7% ↗', up: true, click: "selectOrderAndExpand(892, 'pay')" }
+      ];
+
+      document.getElementById('fourKpiGrid').innerHTML = cards.map(c => `
+        <div class="card kpi-box" onclick="${c.click}">
+          <div class="kpi-box-head">
+            <span>${c.lbl}</span>
+            <span style="color:var(--ink-3);">•••</span>
+          </div>
+          <div class="kpi-box-num mono">${c.num}</div>
+          <div class="kpi-box-foot">
+            <span>vs Last Week</span>
+            <span class="delta-chip ${c.up ? 'up' : 'down'}">${c.delta}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOrderStatisticChart() {
+      const completedCount = ordersData.filter(o => o.status === 'Completed').length;
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+      const totals = [54, 42, 62, 58, 46, 68, 52, 64];
+      const stamped = [34, 24, 48, 36, 30, 50, 34, 42 + completedCount * 4];
+
+      document.getElementById('orderStatisticCard').innerHTML = `
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 class="card-title">Order Statistic</h2>
+          <button class="filter-pill-btn" onclick="switchTab('orders')">Last 8 Months ⌄</button>
+        </div>
+        <div class="chart-sub-legend">
+          <span class="leg-dot" style="color:var(--ink-3);">Submitted</span>
+          <span class="leg-dot" style="color:var(--crimson);">Stamped</span>
+        </div>
+        <svg viewBox="0 0 360 138" width="100%" height="138" aria-label="Order Statistic overlapping bar chart">
+          <g font-size="9.5" fill="var(--ink-3)">
+            <text x="2" y="20">8</text>
+            <text x="2" y="48">6</text>
+            <text x="2" y="76">4</text>
+            <text x="2" y="104">2</text>
+            <text x="2" y="122">0</text>
+          </g>
+          ${months.map((m, idx) => {
+            const x = 28 + idx * 41;
+            const totH = totals[idx];
+            const stH = stamped[idx];
+            return `
+              <rect x="${x}" y="${120 - totH}" width="18" height="${totH}" rx="4" fill="var(--surface-soft)" />
+              <rect x="${x}" y="${120 - stH}" width="18" height="${stH}" rx="4" fill="var(--crimson)" />
+              <text x="${x + 9}" y="134" text-anchor="middle" font-size="9.5" fill="var(--ink-3)">${m}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    function renderRegionDistribution() {
+      const regions = [
+        { name: 'Selangor', pct: 96, color: 'var(--crimson)' },
+        { name: 'Johor', pct: 56, color: 'var(--charcoal)' },
+        { name: 'Kuala Lumpur', pct: 83, color: 'var(--crimson)' },
+        { name: 'Perak', pct: 43, color: 'var(--ink-3)' },
+        { name: 'Penang', pct: 76, color: 'var(--crimson)' },
+        { name: 'Sabah', pct: 33, color: 'var(--ink-3)' }
+      ];
+
+      document.getElementById('regionDistCard').innerHTML = `
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 class="card-title">Stamping Coverage</h2>
+          <button class="filter-pill-btn" onclick="switchTab('orders')">Last 8 Months ⌄</button>
+        </div>
+        <div class="chart-sub-legend">
+          <span class="leg-dot" style="color:var(--crimson);">Most</span>
+          <span class="leg-dot" style="color:var(--charcoal);">Medium</span>
+          <span class="leg-dot" style="color:var(--ink-3);">Low</span>
+        </div>
+        <svg viewBox="0 0 360 92" width="100%" height="90" aria-label="Regional coverage map">
+          <path d="M24,38 L66,22 L102,32 L92,58 L46,66 Z" fill="var(--crimson)" />
+          <path d="M104,32 L156,28 L174,56 L128,74 L94,58 Z" fill="var(--charcoal)" />
+          <path d="M158,28 L206,36 L196,68 L175,58 Z" fill="var(--surface-soft)" stroke="var(--border)" />
+          <path d="M226,46 L278,30 L328,38 L314,68 L244,72 Z" fill="var(--crimson)" opacity="0.88" />
+          <path d="M262,56 L306,54 L334,74 L282,82 Z" fill="var(--charcoal)" />
+        </svg>
+        <div class="region-bars">
+          ${regions.map(r => `
+            <div>
+              <div class="reg-head"><span>${r.name}</span><span class="mono">${r.pct}%</span></div>
+              <div class="reg-track"><div class="reg-fill" style="width:${r.pct}%; background:${r.color};"></div></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRevenueGauge() {
+      const totalVal = ordersData.reduce((s, o) => s + o.amount, 0);
+      const paidVal = ordersData.filter(o => o.paid).reduce((s, o) => s + o.amount, 0);
+      const pct = totalVal ? Math.round((paidVal / totalVal) * 100) : 0;
+      const arcLen = 198;
+      const offset = arcLen * (1 - pct / 100);
+
+      const quarters = [
+        { q: 'Q1', val: 'RM 30', w: 58, dark: false },
+        { q: 'Q2', val: `RM ${paidVal.toFixed(0)}`, w: 88, dark: true },
+        { q: 'Q3', val: 'RM 45', w: 66, dark: false },
+        { q: 'Q4', val: `RM ${totalVal.toFixed(0)}`, w: 76, dark: false }
+      ];
+
+      document.getElementById('revenueGaugeCard').innerHTML = `
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 class="card-title">Stamping Value</h2>
+          <button class="filter-pill-btn" onclick="switchTab('orders')">This Year ⌄</button>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:10px;">
+          <svg width="176" height="96" viewBox="0 0 176 96" aria-label="Stamping Value Gauge">
+            <path d="M 25 84 A 63 63 0 0 1 151 84" fill="none" stroke="var(--surface-soft)" stroke-width="14" stroke-linecap="round" />
+            <path d="M 25 84 A 63 63 0 0 1 151 84" fill="none" stroke="var(--crimson)" stroke-width="14" stroke-linecap="round"
+              stroke-dasharray="${arcLen}" stroke-dashoffset="${offset.toFixed(1)}" />
+            <text x="88" y="54" text-anchor="middle" font-size="9.5" fill="var(--ink-3)">Total Paid</text>
+            <text x="88" y="75" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)">RM ${paidVal.toFixed(2)}</text>
+            <text x="88" y="90" text-anchor="middle" font-size="9.5" fill="var(--ink-2)">${pct}% of Target Value</text>
+          </svg>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          ${quarters.map(q => `
+            <div style="display:grid; grid-template-columns:24px 1fr; align-items:center; gap:8px;">
+              <span style="font-size:10.5px; color:var(--ink-3); font-weight:600;">${q.q}</span>
+              <div style="height:18px; border-radius:4px; background:var(--surface-soft); overflow:hidden;">
+                <div style="height:100%; width:${q.w}%; background:${q.dark ? 'var(--charcoal)' : 'var(--ink-3)'}; border-radius:4px; display:flex; align-items:center; padding-left:8px; font-size:10px; font-weight:700; color:#FFFFFF;">${q.val}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function buildOrderDrawerHtml(o, dTab) {
+      return `
+        <div class="order-drawer">
+          ${o.paymentFailed ? `
+            <div class="drawer-callout error">
+              <div class="drawer-callout-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span><strong>${o.errorTitle}:</strong> ${o.errorMsg}</span>
+              </div>
+              <button class="btn-crimson" onclick="payOrder(${o.id})">Pay Now (RM ${o.amount.toFixed(2)})</button>
+            </div>
+          ` : ''}
+
+          ${o.docError ? `
+            <div class="drawer-callout error">
+              <div class="drawer-callout-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span><strong>${o.errorTitle}:</strong> ${o.errorMsg}</span>
+              </div>
+              <button class="btn-crimson" onclick="triggerReupload(${o.id})">Re-upload Document</button>
+            </div>
+          ` : ''}
+
+          <div class="drawer-meta">
+            <span class="meta-chip">LHDN: ${o.lhdnStatus}</span>
+            <span class="meta-chip">Submitted: ${o.submittedAt}</span>
+            <span class="meta-chip">Updated: ${o.updatedAt}</span>
+            ${o.adjNo !== 'Awaiting submission' ? `<span class="meta-chip adj">Adj. No: ${o.adjNo}</span>` : ''}
+          </div>
+
+          <div class="dtabs">
+            <button class="dtab ${dTab === 'doc' ? 'active' : ''}" onclick="setDrawerTab(${o.id}, 'doc')">
+              My Document ${o.docError ? '<span class="pill-mini red">Error</span>' : '<span class="pill-mini green">1</span>'}
+            </button>
+            <button class="dtab ${dTab === 'stamp' ? 'active' : ''}" onclick="setDrawerTab(${o.id}, 'stamp')">
+              Stamp File ${o.stampReady ? '<span class="pill-mini green">Ready</span>' : ''}
+            </button>
+            <button class="dtab ${dTab === 'pay' ? 'active' : ''}" onclick="setDrawerTab(${o.id}, 'pay')">
+              Payment ${o.paymentFailed ? '<span class="pill-mini red">Failed</span>' : ''}
+            </button>
+            <button class="dtab ${dTab === 'einv' ? 'active' : ''}" onclick="setDrawerTab(${o.id}, 'einv')">
+              e-Invoice ${o.eInvoiceEligible && !o.eInvoiceRequested ? '<span class="pill-mini green">New</span>' : ''}
+            </button>
+            <button class="dtab ${dTab === 'act' ? 'active' : ''}" onclick="setDrawerTab(${o.id}, 'act')">
+              Activity <span class="pill-mini">${o.activity.length}</span>
+            </button>
+          </div>
+
+          <div class="dpanel ${dTab === 'doc' ? 'active' : ''}">
+            ${o.docError ? `
+              <div class="error-banner-panel">
+                <div>
+                  <h4>Wrong or unreadable document uploaded</h4>
+                  <p>Please re-upload the complete agreement PDF (including all signature pages) to resume stamping.</p>
+                </div>
+                <button class="btn-crimson" onclick="triggerReupload(${o.id})">Re-upload Document</button>
+              </div>
+              <div class="file-box error-box">
+                <div class="file-info">
+                  <div class="file-icon red">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  </div>
+                  <div>
+                    <div class="file-name">Rejected Document</div>
+                    <div class="file-sub">Flagged by admin — replacement required</div>
+                  </div>
+                </div>
+                <button class="btn-outline" onclick="showToast('Downloading previous file for #${o.id}...')">Download</button>
+              </div>
+            ` : o.paid ? `
+              <div class="file-box">
+                <div class="file-info">
+                  <div class="file-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div>
+                    <div class="file-name">My Document</div>
+                    <div class="file-sub">1 file submitted for stamping</div>
+                  </div>
+                </div>
+                <button class="btn-outline" onclick="showToast('Downloading submitted document for #${o.id}...')">Download</button>
+              </div>
+            ` : `
+              <div class="empty-state error">
+                <h4>Payment required first</h4>
+                <p>Your document is saved. Complete payment in the Payment tab to begin LHDN stamping.</p>
+              </div>
+            `}
+          </div>
+
+          <div class="dpanel ${dTab === 'stamp' ? 'active' : ''}">
+            ${o.stampReady ? `
+              <div class="file-box">
+                <div class="file-info">
+                  <div class="file-icon green">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </div>
+                  <div>
+                    <div class="file-name">Official Stamp Slip (${o.adjNo})</div>
+                    <div class="file-sub">Verified &amp; stamped by LHDN</div>
+                  </div>
+                </div>
+                <button class="btn-green" onclick="showToast('Downloading Stamp Slip for #${o.id}...')">Download Stamp Slip</button>
+              </div>
+            ` : o.paid ? `
+              <div class="file-box">
+                <div class="file-info">
+                  <div class="file-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                  <div>
+                    <div class="file-name">Stamp Slip</div>
+                    <div class="file-sub">${o.docError ? 'On hold until new document is uploaded' : 'Awaiting LHDN processing'}</div>
+                  </div>
+                </div>
+                <span class="sn-pill ${o.docError ? 'red' : 'yellow'}">${o.docError ? 'On Hold' : 'Pending'}</span>
+              </div>
+            ` : `
+              <div class="empty-state error">
+                <h4>Payment failed</h4>
+                <p>Your stamp file cannot be processed until payment is completed.</p>
+              </div>
+            `}
+          </div>
+
+          <div class="dpanel ${dTab === 'pay' ? 'active' : ''}">
+            ${o.paymentFailed ? `
+              <div class="error-banner-panel">
+                <div>
+                  <h4>Payment failed — RM ${o.amount.toFixed(2)}</h4>
+                  <p>Your previous payment attempt via ${o.paymentMethod} did not go through. Pay now to continue.</p>
+                </div>
+                <button class="btn-crimson" onclick="payOrder(${o.id})">Pay Now (RM ${o.amount.toFixed(2)})</button>
+              </div>
+              <div class="pay-grid">
+                <div class="pay-col">
+                  <h5>Order Summary</h5>
+                  <div class="kv-row"><span class="kv-k">Document Type</span><span class="kv-v">${o.fullType}</span></div>
+                  <div class="kv-row"><span class="kv-k">Agreement Date</span><span class="kv-v mono">${o.agreementDate}</span></div>
+                </div>
+                <div class="pay-col">
+                  <h5>Amount Due</h5>
+                  <div class="kv-row"><span class="kv-k">Stamp Duty</span><span class="kv-v mono">RM ${o.stampDuty.toFixed(2)}</span></div>
+                  <div class="kv-row"><span class="kv-k">Processing Fee</span><span class="kv-v mono">RM ${o.processingFee.toFixed(2)}</span></div>
+                  <div class="kv-row"><span class="kv-k">Payment Status</span><span class="kv-v" style="color:var(--red);">Failed</span></div>
+                </div>
+              </div>
+              <div class="file-box error-box" style="margin-top:12px;">
+                <div class="file-info">
+                  <div class="file-icon red">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  </div>
+                  <div>
+                    <div class="file-name">Payment Receipt</div>
+                    <div class="file-sub">Unavailable until payment is completed</div>
+                  </div>
+                </div>
+                <span class="sn-pill red">Unpaid</span>
+              </div>
+            ` : `
+              <div class="pay-grid">
+                <div class="pay-col">
+                  <h5>Order Summary</h5>
+                  <div class="kv-row"><span class="kv-k">Document Type</span><span class="kv-v">${o.fullType}</span></div>
+                  <div class="kv-row"><span class="kv-k">Agreement Date</span><span class="kv-v mono">${o.agreementDate}</span></div>
+                </div>
+                <div class="pay-col">
+                  <h5>Payment Breakdown</h5>
+                  <div class="kv-row"><span class="kv-k">Stamp Duty</span><span class="kv-v mono">RM ${o.stampDuty.toFixed(2)}</span></div>
+                  <div class="kv-row"><span class="kv-k">Processing Fee</span><span class="kv-v mono">RM ${o.processingFee.toFixed(2)}</span></div>
+                  <div class="kv-row"><span class="kv-k">Payment Method</span><span class="kv-v">${o.paymentMethod}</span></div>
+                </div>
+              </div>
+              <div class="total-bar">
+                <div>
+                  <div class="total-bar-label">Total Paid</div>
+                  <div class="total-bar-sub">incl. all fees &amp; charges</div>
+                </div>
+                <div class="total-bar-val mono">RM ${o.amount.toFixed(2)}</div>
+              </div>
+              <div class="file-box" style="margin-top:12px;">
+                <div class="file-info">
+                  <div class="file-icon green">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  </div>
+                  <div>
+                    <div class="file-name">Payment Receipt (RCP-2026-0${o.id})</div>
+                    <div class="file-sub">Official receipt via ${o.paymentMethod}</div>
+                  </div>
+                </div>
+                <div class="btn-group">
+                  <button class="btn-outline" onclick="openReceiptModal(${o.id})">View Receipt</button>
+                  <button class="btn-crimson" style="height:32px; font-size:12px;" onclick="showToast('Downloading Receipt RCP-2026-0${o.id}...')">Download</button>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <div class="dpanel ${dTab === 'einv' ? 'active' : ''}">
+            ${o.eInvoiceEligible ? `
+              <div class="einv-card">
+                <div>
+                  <span class="einv-tag">${o.eInvoiceRequested ? 'e-Invoice Requested' : 'e-Invoice Available'}</span>
+                  <div style="font-size:13.5px; font-weight:600;">${o.eInvoiceRequested ? 'Your e-Invoice request has been submitted.' : 'Need a tax invoice?'}</div>
+                  <div style="font-size:12px; color:var(--ink-2);">LHDN e-Invoice — one-time request only. Deadline: ${o.eInvoiceDeadline}</div>
+                </div>
+                ${o.eInvoiceRequested
+                  ? `<span class="sn-pill green">Requested</span>`
+                  : `<button class="btn-green" onclick="requestEInvoice(${o.id})">Request e-Invoice</button>`
+                }
+              </div>
+              <div class="einv-rules">
+                <strong>About e-Invoice</strong>
+                <ul>
+                  <li>Official LHDN digital tax receipt for your stamping transaction.</li>
+                  <li>Requests must be submitted before the end of the following calendar month.</li>
+                  <li>One-time request only — details cannot be edited once submitted.</li>
+                </ul>
+              </div>
+            ` : `
+              <div class="empty-state error">
+                <h4>e-Invoice unavailable</h4>
+                <p>e-Invoice can only be requested after payment is completed.</p>
+              </div>
+            `}
+          </div>
+
+          <div class="dpanel ${dTab === 'act' ? 'active' : ''}">
+            <div class="timeline">
+              ${o.activity.map(ev => `
+                <div class="tl-item ${ev.tone}">
+                  <div class="tl-head">
+                    <span class="tl-title">${ev.title}</span>
+                    <span class="tl-time mono">${ev.time}</span>
+                  </div>
+                  <div class="tl-desc">${ev.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="audit-foot">
+              <span>Immutably logged &amp; time-stamped. Retain for 7 years (LHDN).</span>
+              <span class="mono">Adj. No: ${o.adjNo}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecentOrdersTable() {
+      const q = document.getElementById('dashSearch').value.trim().toLowerCase();
+      let list = ordersData.filter(o => {
+        const matchQ = !q || `#${o.id}`.includes(q) || String(o.id).includes(q) || o.type.toLowerCase().includes(q) || o.fullType.toLowerCase().includes(q);
+        const matchStatus = selectedStatus === 'all' || o.status === selectedStatus;
+        const matchMode = docMode === 'all' || (docMode === 'einv' ? o.eInvoiceEligible : o.type === docMode);
+        return matchQ && matchStatus && matchMode;
+      });
+      list.sort((a, b) => sortDesc ? b.id - a.id : a.id - b.id);
+
+      document.getElementById('dashCountLbl').textContent = list.length ? `1 - ${list.length} of ${list.length}` : '0 of 0';
+      document.getElementById('navOrderCount').textContent = ordersData.length;
+      document.getElementById('statTotalOrders').textContent = ordersData.length;
+      const actionCount = ordersData.filter(o => o.paymentFailed || o.docError).length;
+      document.getElementById('navAlertCount').textContent = actionCount;
+
+      const buildRows = (targetId) => {
+        const container = document.getElementById(targetId);
+        if (!list.length) {
+          container.innerHTML = `<div class="empty-state" style="border:none; background:transparent; padding:32px 16px;">
+            <h4>No matching orders</h4>
+            <p>Try clearing your search query or changing the document filter.</p>
+          </div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(o => {
+          const isExpanded = expandedOrderId === o.id;
+          const isTracked = trackedOrderId === o.id;
+          const dTab = activeDrawerTabs[o.id] || 'doc';
+
+          return `
+            <div class="ship-order-item ${isExpanded ? 'expanded' : ''} ${isTracked ? 'selected' : ''}">
+              <button class="ship-order-row" onclick="toggleOrder(${o.id})" aria-expanded="${isExpanded}">
+                <span class="mono" style="font-weight:700;">#${o.id}</span>
+                <span style="font-weight:600;">${o.fullType}</span>
+                <span class="sn-hide-sm" style="color:var(--ink-2);">${o.date}</span>
+                <span class="sn-hide-sm" style="color:var(--ink-2);">${o.paymentMethod}</span>
+                <span class="sn-hide-sm mono" style="font-weight:700;">RM ${o.amount.toFixed(2)}</span>
+                <div><span class="sn-pill ${o.snTone}">${o.status}</span></div>
+                <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              ${buildOrderDrawerHtml(o, dTab)}
+            </div>
+          `;
+        }).join('');
+      };
+
+      buildRows('recentOrdersTable');
+      buildRows('ordersFullTable');
+    }
+
+    function renderOrderTrackingPanel() {
+      const o = ordersData.find(x => x.id === trackedOrderId) || ordersData[0];
+
+      document.getElementById('orderTrackingPanel').innerHTML = `
+        <div class="card-head" style="margin-bottom:10px;">
+          <h2 class="card-title">Order Tracking</h2>
+          <button style="color:var(--ink-3);" onclick="cycleTrackedOrder()" title="Switch tracked order">•••</button>
+        </div>
+
+        <div class="track-map-box">
+          <div class="map-search-bar" onclick="cycleTrackedOrder()" style="cursor:pointer;" title="Click to switch order">
+            <span class="mono">#SN-STAMP-0${o.id}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <svg viewBox="0 0 320 158" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10,120 L140,80 L330,115 M70,-10 L110,165 M210,-10 L250,165" stroke="var(--border)" stroke-width="6" fill="none" />
+            <path d="M54,132 C96,118 128,88 168,94 C208,100 230,68 272,56" stroke="var(--crimson)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <circle cx="168" cy="94" r="10" fill="var(--crimson)" />
+            <path d="M164,96 L168,89 L172,96" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <div class="map-zoom-btns">
+            <button class="map-zoom-btn" onclick="cycleTrackedOrder()" title="Next order">+</button>
+            <button class="map-zoom-btn" onclick="cycleTrackedOrder()" title="Previous order">-</button>
+          </div>
+        </div>
+
+        <div class="track-id-row">
+          <div>
+            <div style="font-size:10.5px; color:var(--ink-3);">Tracking ID</div>
+            <div class="mono" style="font-size:14.5px; font-weight:700; color:var(--ink);">#SN0${o.id}2026MY</div>
+          </div>
+          <span class="sn-pill ${o.snTone}">${o.status}</span>
+        </div>
+
+        <div class="track-route-grid">
+          <div>
+            <div style="font-size:10px; color:var(--ink-3);">Submitted</div>
+            <div style="font-size:12px; font-weight:700; color:var(--ink);">User Portal</div>
+            <div style="font-size:10px; color:var(--ink-3);">${o.submittedAt}</div>
+          </div>
+          <span style="color:var(--ink-3);">→</span>
+          <div style="text-align:right;">
+            <div style="font-size:10px; color:var(--ink-3);">Destination</div>
+            <div style="font-size:12px; font-weight:700; color:var(--ink);">LHDN Stamp</div>
+            <div style="font-size:10px; color:var(--ink-3);">${o.lhdnStatus}</div>
+          </div>
+        </div>
+
+        <div class="courier-box">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar-circle" style="width:32px; height:32px; font-size:12px;">ES</div>
+            <div>
+              <div style="font-size:10px; color:var(--ink-3);">Officer</div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--ink);">eStamp Support</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="icon-sq-btn" style="width:30px; height:30px;" onclick="showToast('Opening WhatsApp chat...')" title="Chat">💬</button>
+            <button class="icon-sq-btn" style="width:30px; height:30px;" onclick="showToast('Opening email support...')" title="Email">✉</button>
+          </div>
+        </div>
+
+        <div style="font-size:13.5px; font-weight:700; color:var(--ink); margin-bottom:12px;">Order History (#${o.id})</div>
+        <div class="sn-timeline">
+          ${[...o.activity].reverse().map(ev => `
+            <div class="sn-tl-row">
+              <div>
+                <div class="sn-tl-time">${ev.time.split(',')[1] ? ev.time.split(',')[1].trim() : ev.time}</div>
+                <div class="sn-tl-date">${ev.time.split(',')[0]}</div>
+              </div>
+              <div class="sn-tl-node ${ev.tone === 'green' ? 'ok' : ''}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div>
+                <div style="font-size:12px; font-weight:700; color:var(--ink);">${ev.title}</div>
+                <div style="font-size:11px; color:var(--ink-3);">${ev.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderRecentActivityPanel() {
+      const feed = ordersData.map(o => {
+        const last = o.activity[o.activity.length - 1];
+        return {
+          id: o.id,
+          actor: o.id === 892 ? '@LHDN_Stamp' : '@naqibimannn',
+          title: last.title,
+          desc: last.desc,
+          time: last.time
+        };
+      });
+
+      document.getElementById('recentActivityPanel').innerHTML = `
+        <div class="card-head" style="margin-bottom:12px;">
+          <h2 class="card-title">Recent Activity</h2>
+          <button style="color:var(--ink-3);" onclick="switchTab('orders')">•••</button>
+        </div>
+        <div class="act-feed">
+          ${feed.map(f => `
+            <div class="act-feed-row" onclick="selectOrderAndExpand(${f.id}, 'act')">
+              <div class="act-circle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div style="font-size:11.5px; line-height:1.45;">
+                <div>User <span class="mention-blue">${f.actor}</span> • <strong>#${f.id} ${f.title}</strong></div>
+                <div style="color:var(--ink-2);">${f.desc}</div>
+                <div style="color:var(--ink-3); font-size:10.5px; margin-top:2px;">${f.time}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function refreshAllViews() {
+      renderFourKpis();
+      renderOrderStatisticChart();
+      renderRegionDistribution();
+      renderRevenueGauge();
+      renderRecentOrdersTable();
+      renderOrderTrackingPanel();
+      renderRecentActivityPanel();
+    }
+
+    function cycleTrackedOrder() {
+      const ids = ordersData.map(o => o.id);
+      const idx = ids.indexOf(trackedOrderId);
+      trackedOrderId = ids[(idx + 1) % ids.length];
+      renderRecentOrdersTable();
+      renderOrderTrackingPanel();
+    }
+
+    function toggleOrder(id) {
+      trackedOrderId = id;
+      expandedOrderId = expandedOrderId === id ? null : id;
+      renderRecentOrdersTable();
+      renderOrderTrackingPanel();
+    }
+
+    function selectOrderAndExpand(id, tab) {
+      trackedOrderId = id;
+      expandedOrderId = id;
+      if (tab) activeDrawerTabs[id] = tab;
+      switchTab('dashboard');
+      renderRecentOrdersTable();
+      renderOrderTrackingPanel();
+    }
+
+    function filterByStatus(status) {
+      selectedStatus = status;
+      document.getElementById('statusTriggerLabel').textContent = status === 'all' ? 'All statuses' : status;
+      renderRecentOrdersTable();
+    }
+
+    function setDrawerTab(id, tab) {
+      activeDrawerTabs[id] = tab;
+      renderRecentOrdersTable();
+    }
+
+    function payOrder(id) {
+      const order = ordersData.find(o => o.id === id);
+      if (!order) return;
+      order.paid = true;
+      order.paymentFailed = false;
+      order.status = 'Processing';
+      order.snTone = 'purple';
+      order.lhdnStatus = 'Processing';
+      order.eInvoiceEligible = true;
+      order.eInvoiceDeadline = '31 December 2026';
+      order.activity.push({
+        title: 'Payment Completed',
+        desc: `RM ${order.amount.toFixed(2)} paid via CHIP Collect`,
+        time: 'Just now',
+        tone: 'green'
+      });
+      trackedOrderId = id;
+      refreshAllViews();
+      showToast(`Payment of RM ${order.amount.toFixed(2)} successful for Order #${id}.`);
+    }
+
+    function triggerReupload(id) {
+      pendingUploadOrderId = id;
+      document.getElementById('reuploadInput').click();
+    }
+
+    document.getElementById('reuploadInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file || !pendingUploadOrderId) return;
+      const order = ordersData.find(o => o.id === pendingUploadOrderId);
+      if (order) {
+        order.docError = false;
+        order.docReady = true;
+        order.status = 'Processing';
+        order.snTone = 'purple';
+        order.lhdnStatus = 'Under Review';
+        order.activity.push({
+          title: 'Document Re-uploaded',
+          desc: `Uploaded replacement file: ${file.name}`,
+          time: 'Just now',
+          tone: 'green'
+        });
+        trackedOrderId = order.id;
+        refreshAllViews();
+        showToast(`Uploaded "${file.name}" for Order #${order.id}.`);
+      }
+      e.target.value = '';
+      pendingUploadOrderId = null;
+    });
+
+    function requestEInvoice(id) {
+      const order = ordersData.find(o => o.id === id);
+      if (order) {
+        order.eInvoiceRequested = true;
+        refreshAllViews();
+        showToast(`e-Invoice requested for Order #${id}.`);
+      }
+    }
+
+    document.getElementById('dashSearch').addEventListener('input', renderRecentOrdersTable);
+
+    // Custom Status Dropdown
+    const statusDropdown = document.getElementById('statusDropdown');
+    const statusTrigger = document.getElementById('statusTrigger');
+    const statusTriggerLabel = document.getElementById('statusTriggerLabel');
+
+    statusTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      const isOpen = statusDropdown.classList.toggle('open');
+      statusTrigger.setAttribute('aria-expanded', isOpen);
+    });
+
+    document.querySelectorAll('#statusDropdown .custom-select-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        selectedStatus = opt.dataset.value;
+        statusTriggerLabel.textContent = opt.textContent;
+        document.querySelectorAll('#statusDropdown .custom-select-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        statusDropdown.classList.remove('open');
+        statusTrigger.setAttribute('aria-expanded', 'false');
+        renderRecentOrdersTable();
+      });
+    });
+
+    document.addEventListener('click', e => {
+      if (!statusDropdown.contains(e.target)) {
+        statusDropdown.classList.remove('open');
+        statusTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        statusDropdown.classList.remove('open');
+        statusTrigger.setAttribute('aria-expanded', 'false');
+        closeReceiptModal();
+        closeMobileSidebar();
+      }
+    });
+
+    // ── Profile Form ──
+    document.getElementById('profileForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('inpDisplay').value.trim() || 'naqibimannn';
+      const initial = name.charAt(0).toUpperCase();
+      document.getElementById('sidebarName').textContent = name;
+      document.getElementById('profileDisplay').textContent = name;
+      document.getElementById('secUsername').textContent = name;
+      document.getElementById('sidebarAvatar').textContent = initial;
+      document.getElementById('profileAvatar').textContent = initial;
+      showToast('Profile updated.');
+    });
+
+    // ── Password Strength & Form ──
+    function togglePw(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    document.getElementById('pwNew').addEventListener('input', e => {
+      const v = e.target.value;
+      const hasLen = v.length >= 8;
+      const hasCase = /[a-z]/.test(v) && /[A-Z]/.test(v);
+      const hasSym = /\d/.test(v) && /[^A-Za-z0-9]/.test(v);
+
+      document.getElementById('tipLen').classList.toggle('met', hasLen);
+      document.getElementById('tipCase').classList.toggle('met', hasCase);
+      document.getElementById('tipSym').classList.toggle('met', hasSym);
+
+      const score = [hasLen, hasCase, hasSym].filter(Boolean).length;
+      const fill = document.getElementById('strFill');
+      const colors = ['var(--border)', 'var(--red)', 'var(--amber)', 'var(--green)'];
+      fill.style.width = `${(score / 3) * 100}%`;
+      fill.style.background = colors[score];
+    });
+
+    document.getElementById('passwordForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const pw1 = document.getElementById('pwNew').value;
+      const pw2 = document.getElementById('pwConfirm').value;
+      if (pw1.length < 8) return showToast('Password must be at least 8 characters.');
+      if (pw1 !== pw2) return showToast('Passwords do not match.');
+      document.getElementById('pwNotice').classList.add('hidden');
+      e.target.reset();
+      document.getElementById('strFill').style.width = '0%';
+      showToast('Password updated successfully.');
+    });
+
+    // ── FAQs ──
+    function renderFaqs() {
+      document.getElementById('faqList').innerHTML = faqs.map((f, idx) => `
+        <div class="faq-item" id="faq-${idx}">
+          <button class="faq-q" onclick="document.getElementById('faq-${idx}').classList.toggle('open')">
+            <span>${f.q}</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-a">${f.a}</div>
+        </div>
+      `).join('');
+    }
+
+    // ── Receipt Modal ──
+    function openReceiptModal(id) {
+      const o = ordersData.find(item => item.id === id);
+      if (!o) return;
+      document.getElementById('receiptModalBody').innerHTML = `
+        <div class="kv-row"><span class="kv-k">Receipt No.</span><span class="kv-v mono">RCP-2026-0${o.id}</span></div>
+        <div class="kv-row"><span class="kv-k">Order ID</span><span class="kv-v mono">#${o.id}</span></div>
+        <div class="kv-row"><span class="kv-k">Document Type</span><span class="kv-v">${o.fullType}</span></div>
+        <div class="kv-row"><span class="kv-k">Date</span><span class="kv-v">${o.date}</span></div>
+        <div class="kv-row"><span class="kv-k">Payment Method</span><span class="kv-v">${o.paymentMethod}</span></div>
+        <div class="kv-row"><span class="kv-k">Stamp Duty</span><span class="kv-v mono">RM ${o.stampDuty.toFixed(2)}</span></div>
+        <div class="kv-row"><span class="kv-k">Processing Fee</span><span class="kv-v mono">RM ${o.processingFee.toFixed(2)}</span></div>
+        <div class="receipt-total-box">
+          <span>Total Paid</span>
+          <span class="mono">RM ${o.amount.toFixed(2)}</span>
+        </div>
+      `;
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').classList.remove('open');
+    }
+
+    document.getElementById('receiptModal').addEventListener('click', e => {
+      if (e.target.id === 'receiptModal') closeReceiptModal();
+    });
+
+    // ── Dark / Light Theme ──
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('estamp-shipnow-theme', theme);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      showToast(next === 'dark' ? 'Dark mode enabled.' : 'Light mode enabled.');
+    }
+
+    // ── Toast ──
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // Init
+    const savedTheme = localStorage.getItem('estamp-shipnow-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(savedTheme);
+    renderFaqs();
+    refreshAllViews();
+  </script>
+</body>
+</html>
